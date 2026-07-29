@@ -194,46 +194,72 @@
 
   <footer>© JABI Academy • Lớp Phát âm & Đánh vần tiếng Anh miễn phí</footer>
 
-  <script>
-    const zaloUrl = 'https://zalo.me/g/stnwuvlcvvtfxouketbg';
-    const form = document.getElementById('registerForm');
-    const button = document.getElementById('submitBtn');
-    const message = document.getElementById('message');
+<script>
+  const zaloUrl =
+    "https://zalo.me/g/stnwuvlcvvtfxouketbg";
 
-    form.addEventListener('submit', function(event) {
-      event.preventDefault();
+  const googleScriptUrl =https://script.google.com/macros/s/AKfycbyNVFViW9TZu_DK1KBehm4c6lN5s63SYqfpN-RYQD0tSy8RURIWT352_X0RUgM9SIpPbQ/exec
+    "";
 
-      const data = {
-        name: document.getElementById('name').value.trim(),
-        phone: document.getElementById('phone').value.trim(),
-        learner: document.getElementById('learner').value,
-        goal: document.getElementById('goal').value
-      };
+  const form = document.getElementById("registerForm");
+  const success = document.getElementById("success");
 
-      const cleanPhone = data.phone.replace(/\s+/g, '');
-      if (!/^[0-9+]{9,13}$/.test(cleanPhone)) {
-        alert('Vui lòng kiểm tra lại số điện thoại/Zalo.');
-        return;
-      }
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
 
-      button.disabled = true;
-      button.textContent = 'Đang đăng ký...';
+    const submitButton = form.querySelector('button[type="submit"]');
 
-      google.script.run
-        .withSuccessHandler(function() {
-          message.style.display = 'block';
-          button.textContent = 'Đăng ký thành công';
-          setTimeout(function() {
-            window.top.location.href = zaloUrl;
-          }, 700);
-        })
-        .withFailureHandler(function(error) {
-          button.disabled = false;
-          button.textContent = 'Đăng ký & vào nhóm Zalo';
-          alert('Có lỗi xảy ra: ' + error.message);
-        })
-        .saveRegistration(data);
-    });
-  </script>
+    const phone = document
+      .getElementById("phone")
+      .value
+      .replace(/\s+/g, "");
+
+    if (!/^[0-9+]{9,13}$/.test(phone)) {
+      alert("Vui lòng kiểm tra lại số điện thoại/Zalo.");
+      return;
+    }
+
+    const registration = {
+      name: document.getElementById("name").value.trim(),
+      phone: phone,
+      learner: document.getElementById("learner").value,
+      goal: document.getElementById("goal").value,
+    };
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Đang đăng ký...";
+
+    try {
+      await fetch(googleScriptUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8",
+        },
+        body: JSON.stringify(registration),
+      });
+
+      success.style.display = "block";
+      success.textContent =
+        "Đăng ký thành công! Đang mở nhóm Zalo…";
+
+      submitButton.textContent = "Đăng ký thành công";
+
+      setTimeout(function () {
+        window.location.href = zaloUrl;
+      }, 1000);
+
+    } catch (error) {
+      console.error(error);
+
+      alert(
+        "Chưa thể gửi thông tin. Vui lòng thử lại hoặc bấm nút vào nhóm Zalo."
+      );
+
+      submitButton.disabled = false;
+      submitButton.textContent = "Đăng ký & vào nhóm Zalo";
+    }
+  });
+</script>
 </body>
 </html>
